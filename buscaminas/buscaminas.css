@@ -18,3 +18,37 @@ table {
 body {
     padding: 60px;
 }
+
+tr {
+    font-size: 20px;
+    font-weight: bold;
+    user-select: none;
+}
+
+#panel-juego {
+    top: 20px;
+    color: black;
+    padding: 12px 18px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.5rem;
+    font-weight: bold;
+    display: flex;
+    gap: 25px; /* Espacio entre el tiempo y el récord */
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+#record {
+    font-size: 2rem;
+    color: #ffcc00; /* Color dorado para el récord */
+}
+
+#reinicio {
+    padding: 12px 18px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.5rem;
+    background-color: gray;
+    font-weight: bold;
+    color: blue;
+    margin-left: 100px;
+}
