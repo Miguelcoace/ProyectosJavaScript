@@ -1,6 +1,6 @@
 let minesUbication = [];
-const sizeTablero = 4; 
-const cantidadMinas = 1;
+let sizeTablero;
+let cantidadMinas;
 const totalCasillas = sizeTablero * sizeTablero;
 let casillasRestantes = 0;
 
@@ -9,54 +9,79 @@ let juegoIniciado = false;
 let juegoTerminado = false; 
 let intervaloTiempo = null;
 
-// ¡NUEVO CONTROL DE SEGURIDAD! Esperamos a que el HTML esté completamente listo
+// Esperamos a que el HTML esté completamente listo
 document.addEventListener('DOMContentLoaded', () => {
-    
-    const tablero = generarTablero(sizeTablero, cantidadMinas); 
+
+    sizeTablero = dificultades.facil.size;
+    cantidadMinas = dificultades.facil.minas;
+
+    iniciarJuego();
+
+    const reinicio = document.getElementById("reinicio");
+
+    reinicio.addEventListener("click", () => {
+        iniciarJuego();
+    });
+
+    document.getElementById("dificultad").addEventListener("change", (evento) => {
+        cambiarDificultad(evento.target.value);
+    });
+
+});
+
+function iniciarJuego() {
+
+    minesUbication = [];
+    casillasRestantes = 0;
+
+    tiempoInicio = null;
+    juegoIniciado = false;
+    juegoTerminado = false;
+
+    // Eliminar tablero anterior si existe
+    const tableroAnterior = document.querySelector("table");
+    if (tableroAnterior) {
+        tableroAnterior.remove();
+    }
+
+    // Crear nuevo tablero
+    const tablero = generarTablero(sizeTablero, cantidadMinas);
     document.body.appendChild(tablero);
-    
-    // Calculamos los números internos
+
     numbersUbication(tablero);
 
-    // Contamos las casillas seguras reales del DOM
-    const todasLasCeldas = document.querySelectorAll('table td');
-    casillasRestantes = Array.from(todasLasCeldas).filter(celda => celda.dataset.valor !== "mina").length;
+    const todasLasCeldas = document.querySelectorAll("table td");
 
-    // Pintamos el récord inicial en la pantalla de forma segura
+    casillasRestantes =
+        Array.from(todasLasCeldas)
+            .filter(celda => celda.dataset.valor !== "mina")
+            .length;
+
     actualizarVistaRecord();
 
-    // REGISTRO DE CLICS: Ahora se añadirán con total seguridad
-    todasLasCeldas.forEach((celda) => {
-        celda.addEventListener('click', descubrir);
+    todasLasCeldas.forEach(celda => {
+        celda.addEventListener("click", descubrir);
     });
 
-    console.log("Juego inicializado y eventos de clic activados correctamente.");
+    tablero.addEventListener("contextmenu", (evento) => {
+        evento.preventDefault();
 
-    // Evento de clic derecho (Banderas)
-    const table = document.querySelector("table");
-    table.addEventListener("contextmenu", (evento) => {
-        evento.preventDefault(); 
-        if (juegoTerminado) return; // Si el juego terminó, bloqueamos banderas
-    
-        const celda = evento.target.closest('td');
-        if (!celda) return; 
-    
-        if (celda.style.backgroundColor === 'white') return;
-    
-        if (celda.textContent === '🚩') {
-            celda.textContent = ''; 
-            celda.style.color = '';  
+        if (juegoTerminado) return;
+
+        const celda = evento.target.closest("td");
+        if (!celda) return;
+
+        if (celda.style.backgroundColor === "white") return;
+
+        if (celda.textContent === "🚩") {
+            celda.textContent = "";
+            celda.style.color = "";
         } else {
-            celda.textContent = '🚩'; 
-            celda.style.color = 'red'; 
+            celda.textContent = "🚩";
+            celda.style.color = "red";
         }
     });
-
-//    const reinicio = document.getElementById("reinicio");
-//     reinicio.addEventListener("click", function() {
-//         location.reload();
-//     }) 
-});
+}
 
 
 
@@ -70,7 +95,7 @@ function generarTablero(size, mines){
         for(let j = 0; j < size; j++){
             const celda = document.createElement("td");
 
-            // CORREGIDO: Comparación real de valores numéricos dentro del array
+            // Comparación real de valores numéricos dentro del array
             if (minesUbication.some(pos => pos[0] === i && pos[1] === j)) {
                 celda.dataset.valor = "mina";
             } else {
@@ -271,3 +296,24 @@ function actualizarVistaRecord() {
     }
 }
 
+function cambiarDificultad(nivel) {
+    sizeTablero = dificultades[nivel].size;
+    cantidadMinas = dificultades[nivel].minas;
+
+    iniciarJuego();
+}
+
+const dificultades = {
+    facil: {
+        size: 4,
+        minas: 4
+    },
+    medio: {
+        size: 8,
+        minas: 15
+    },
+    dificil: {
+        size: 12,
+        minas: 40
+    }
+};
